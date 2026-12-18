@@ -1,0 +1,380 @@
+{
+ "app": "elenco-palmeiras",
+ "v": 1,
+ "f": "3-4-3",
+ "xi": [
+  "cmiguel",
+  "murilo",
+  "gomez",
+  "barboza",
+  "giay",
+  "marlon",
+  "evangelista",
+  "arthur",
+  "arias",
+  "flaco",
+  "sosa"
+ ],
+ "lay": {},
+ "pl": [
+  {
+   "id": "cmiguel",
+   "n": 1,
+   "name": "Carlos Miguel",
+   "s": "C. Miguel",
+   "pos": "GOL",
+   "alt": [],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "lomba",
+   "n": 14,
+   "name": "Marcelo Lomba",
+   "s": "Lomba",
+   "pos": "GOL",
+   "alt": [],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "bertinato",
+   "n": 21,
+   "name": "Bruno Bertinato",
+   "s": "Bertinato",
+   "pos": "GOL",
+   "alt": [],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "gomez",
+   "n": 15,
+   "name": "Gustavo Gómez",
+   "s": "G. Gómez",
+   "pos": "ZAG",
+   "alt": [],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "murilo",
+   "n": 26,
+   "name": "Murilo",
+   "s": "Murilo",
+   "pos": "ZAG",
+   "alt": [],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "barboza",
+   "n": 2,
+   "name": "Alexander Barboza",
+   "s": "Barboza",
+   "pos": "ZAG",
+   "alt": [],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "fuchs",
+   "n": 3,
+   "name": "Bruno Fuchs",
+   "s": "Fuchs",
+   "pos": "ZAG",
+   "alt": [],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "benedetti",
+   "n": 43,
+   "name": "Benedetti",
+   "s": "Benedetti",
+   "pos": "ZAG",
+   "alt": [
+    "LE"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "kone",
+   "n": null,
+   "name": "Koné",
+   "s": "Koné",
+   "pos": "ZAG",
+   "alt": [],
+   "base": true,
+   "obs": ""
+  },
+  {
+   "id": "giay",
+   "n": 4,
+   "name": "Agustín Giay",
+   "s": "Giay",
+   "pos": "LD",
+   "alt": [],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "khellven",
+   "n": 12,
+   "name": "Khellven",
+   "s": "Khellven",
+   "pos": "LD",
+   "alt": [],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "piquerez",
+   "n": 22,
+   "name": "Joaquín Piquerez",
+   "s": "Piquerez",
+   "pos": "LE",
+   "alt": [],
+   "base": false,
+   "obs": "Lesão na coxa"
+  },
+  {
+   "id": "arthur",
+   "n": 56,
+   "name": "Arthur",
+   "s": "Arthur",
+   "pos": "LE",
+   "alt": [],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "jefte",
+   "n": 6,
+   "name": "Jefté",
+   "s": "Jefté",
+   "pos": "LE",
+   "alt": [],
+   "base": false,
+   "obs": "Suspensão preventiva"
+  },
+  {
+   "id": "marlon",
+   "n": 17,
+   "name": "Marlon Freitas",
+   "s": "Marlon",
+   "pos": "VOL",
+   "alt": [
+    "MC"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "larson",
+   "n": 48,
+   "name": "Larson",
+   "s": "Larson",
+   "pos": "VOL",
+   "alt": [
+    "MC"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "martinez",
+   "n": 32,
+   "name": "Emiliano Martínez",
+   "s": "E. Martínez",
+   "pos": "VOL",
+   "alt": [
+    "ZAG"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "andreas",
+   "n": 8,
+   "name": "Andreas Pereira",
+   "s": "Andreas",
+   "pos": "MC",
+   "alt": [
+    "MEI",
+    "VOL"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "evangelista",
+   "n": 30,
+   "name": "Lucas Evangelista",
+   "s": "Evangelista",
+   "pos": "MC",
+   "alt": [
+    "VOL"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "pacheco",
+   "n": null,
+   "name": "Luis Pacheco",
+   "s": "Pacheco",
+   "pos": "MC",
+   "alt": [],
+   "base": true,
+   "obs": ""
+  },
+  {
+   "id": "mauricio",
+   "n": 18,
+   "name": "Mauricio",
+   "s": "Mauricio",
+   "pos": "MEI",
+   "alt": [
+    "MC",
+    "PE"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "fanderson",
+   "n": 7,
+   "name": "Felipe Anderson",
+   "s": "F. Anderson",
+   "pos": "MEI",
+   "alt": [
+    "PD",
+    "MC"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "bele",
+   "n": null,
+   "name": "Erick Belé",
+   "s": "Belé",
+   "pos": "MEI",
+   "alt": [],
+   "base": true,
+   "obs": ""
+  },
+  {
+   "id": "arias",
+   "n": 11,
+   "name": "Jhon Arias",
+   "s": "Arias",
+   "pos": "PD",
+   "alt": [
+    "MEI",
+    "PE"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "allan",
+   "n": null,
+   "name": "Allan",
+   "s": "Allan",
+   "pos": "PD",
+   "alt": [
+    "PE",
+    "MEI"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "sosa",
+   "n": 19,
+   "name": "Ramón Sosa",
+   "s": "Sosa",
+   "pos": "PE",
+   "alt": [
+    "PD"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "paulinho",
+   "n": 10,
+   "name": "Paulinho",
+   "s": "Paulinho",
+   "pos": "PE",
+   "alt": [
+    "CA"
+   ],
+   "base": false,
+   "obs": "Lesão na panturrilha"
+  },
+  {
+   "id": "flaco",
+   "n": 42,
+   "name": "Flaco López",
+   "s": "Flaco",
+   "pos": "CA",
+   "alt": [],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "roque",
+   "n": 9,
+   "name": "Vitor Roque",
+   "s": "V. Roque",
+   "pos": "CA",
+   "alt": [
+    "PE"
+   ],
+   "base": false,
+   "obs": ""
+  },
+  {
+   "id": "luighi",
+   "n": null,
+   "name": "Luighi",
+   "s": "Luighi",
+   "pos": "CA",
+   "alt": [
+    "PE"
+   ],
+   "base": true,
+   "obs": ""
+  },
+  {
+   "id": "fabiano",
+   "n": null,
+   "name": "Fabiano",
+   "s": "Fabiano",
+   "pos": "CA",
+   "alt": [],
+   "base": true,
+   "obs": ""
+  },
+  {
+   "id": "heittor",
+   "n": null,
+   "name": "Heittor",
+   "s": "Heittor",
+   "pos": "CA",
+   "alt": [
+    "PD",
+    "PE"
+   ],
+   "base": true,
+   "obs": ""
+  }
+ ],
+ "alt": true,
+ "base": true,
+ "saves": []
+}

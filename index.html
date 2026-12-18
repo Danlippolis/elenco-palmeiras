@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escalação do Palmeiras</title>
+<meta name="claude:search" content="Visualizador de escalação do Palmeiras com campo de futebol interativo. Escolha a formação tática (4-3-3, 3-4-3, 4-2-3-1, 3-5-2 e outras), toque em cada posição para escalar jogadores do elenco, arraste as posições para customizar o desenho, veja as opções do elenco por posição e salve escalações com nome ou em arquivo de backup. Lembra uma prancheta tática ou um montador de time no estilo Football Manager.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1510);--ink:light-dark(#0f1a14,#eef4ef);--mute:light-dark(#56665c,#a3b6a9);--line:light-dark(#dde6df,#21322a);--card:light-dark(#f1f6f2,#14231b);--gt:light-dark(#006437,#6fd39b);--g:#006437;--gd:#004a29;--acc:#ffcf33;--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--g);color:#fff;padding-block:22px 16px}
+header h1{font-size:clamp(34px,6vw,50px);font-weight:800}
+header p{margin:6px 0 0;color:#d3eadb;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.bar select,.bar button,.tg{min-height:44px;border-radius:10px;border:1px solid #2f8a5a;background:var(--gd);color:#fff;padding:0 14px}
+.bar select{font-weight:600}
+.bar select option{color:#0f1a14;background:#fff}
+.tg{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.bar .pri{background:var(--acc);color:#1b1400;border-color:var(--acc);font-weight:600}
+.bar button:disabled{opacity:.45;cursor:default}
+</style>
+<header><div class="wrap">
+<h1>Escalação do Palmeiras</h1>
+<p id="sum">Elenco profissional 2026 e jogadores da base usados no time principal.</p>
+<div class="bar">
+<select id="f" aria-label="Formação"></select>
+<button id="auto" class="pri">Auto-escalar</button>
+<button id="last">Último XI</button>
+<button id="undo" disabled>Desfazer</button>
+</div>
+<div class="bar">
+<label class="tg"><input type="checkbox" id="alt" checked>Opções por posição</label>
+<label class="tg"><input type="checkbox" id="base" checked>Incluir base</label>
+<label class="tg"><input type="checkbox" id="drag">Arrastar posições</label>
+</div>
+</div></header>
+
+<style>
+main{padding-block:22px 36px}
+.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,520px) minmax(0,1fr);align-items:start}}
+.pitch{position:relative;aspect-ratio:68/100;width:100%;max-width:540px;margin:0 auto;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,#2c8c4c 0 10%,#26803f 10% 20%);box-shadow:0 14px 30px -14px #00321b99;user-select:none;-webkit-user-select:none}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pitch.drag{touch-action:none;outline:3px dashed var(--acc);outline-offset:-3px}
+.pitch.drag .tok{cursor:grab}
+.tok{position:absolute;transform:translate(-50%,-25px);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:4px 0;color:#fff;width:84px;text-align:center;-webkit-tap-highlight-color:transparent}
+.shirt{position:relative;width:42px;height:42px;border-radius:50%;background:#fff;color:var(--g);display:grid;place-items:center;font:800 19px/1 "Barlow Condensed",sans-serif;border:2px solid #fff;box-shadow:0 3px 0 #0000004d}
+.tok.gk .shirt{background:#18221c;color:var(--acc)}
+.tok.empty .shirt{background:#ffffff22;border:2px dashed #ffffffd9;color:#fff}
+.code{position:absolute;top:-9px;right:-17px;background:var(--acc);color:#1b1400;font:700 13px/1 "Barlow Condensed",sans-serif;font-style:normal;padding:2px 4px;border-radius:5px}
+.tok.warn .shirt::after{content:"";position:absolute;bottom:-3px;left:-3px;width:13px;height:13px;border-radius:50%;background:#ff5a4f;border:2px solid #fff}
+.nm{font:700 15px/1.15 "Barlow Condensed",sans-serif;background:#00000066;padding:2px 6px;border-radius:5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.alts{font:600 13px/1.15 "Barlow Condensed",sans-serif;color:#e3f5e9}
+.alts span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:84px;text-shadow:0 1px 2px #0008}
+.under{max-width:540px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;color:var(--mute);font-size:15px}
+.under button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600}
+</style>
+<main class="wrap"><div class="grid">
+<section aria-label="Campo">
+<div class="pitch" id="pitch">
+<svg viewBox="0 0 68 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".35">
+<rect x="2" y="2" width="64" height="96"/><line x1="2" y1="50" x2="66" y2="50"/><circle cx="34" cy="50" r="8.7"/>
+<rect x="13.85" y="2" width="40.3" height="15.7"/><rect x="24.85" y="2" width="18.3" height="5.2"/>
+<rect x="13.85" y="82.3" width="40.3" height="15.7"/><rect x="24.85" y="92.8" width="18.3" height="5.2"/>
+<path d="M27.03 17.7A8.7 8.7 0 0 0 40.97 17.7M27.03 82.3A8.7 8.7 0 0 1 40.97 82.3"/></g>
+<g fill="#fff" fill-opacity=".8"><circle cx="34" cy="50" r=".6"/><circle cx="34" cy="12.5" r=".5"/><circle cx="34" cy="87.5" r=".5"/></g></svg>
+</div>
+<div class="under"><span id="hint">Toque numa posição para trocar o jogador ou a função.</span><button id="rlay" hidden>Restaurar desenho</button></div>
+<style>
+.saves{max-width:540px;margin:26px auto 0;border-top:2px solid var(--gt);padding-top:14px}
+.saves h2{font-size:30px;font-weight:800}
+.saves h3{font-size:22px;margin-top:22px}
+.saves p{margin:6px 0;color:var(--mute);font-size:15px}
+.sv{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sv input{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+.sv button,.fb{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;display:inline-flex;align-items:center;cursor:pointer}
+.sv .pri{background:var(--g);color:#fff;border-color:var(--g)}
+.svi{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.svi .t{flex:1;line-height:1.2}
+.svi .t small{display:block;color:var(--mute);font-size:13px}
+.svi button{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-weight:600}
+.svi .del{color:var(--bad)}
+#cpt{width:100%;height:140px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:13px/1.4 ui-monospace,monospace;padding:8px}
+#svmsg{color:var(--gt);font-weight:600;min-height:1.5em}
+</style>
+<div class="saves">
+<h2>Minhas escalações</h2>
+<p>Salve a escalação atual com um nome para voltar a ela depois. Fica guardada neste navegador.</p>
+<div class="sv"><input id="svn" maxlength="60" autocomplete="off" placeholder="Ex.: Time para a final" aria-label="Nome da escalação"><button id="svb" class="pri">Salvar escalação</button></div>
+<div id="svl"></div>
+<h3>Backup em arquivo</h3>
+<p>Leva tudo (elenco editado, formações e escalações salvas) para outro aparelho ou para o repositório como <code>dados.json</code>.</p>
+<div class="sv"><button id="exp">Baixar arquivo</button><button id="cpy">Copiar dados</button><label class="fb" for="imp">Importar arquivo</label><input type="file" id="imp" accept=".json,application/json" hidden></div>
+<textarea id="cpt" readonly hidden aria-label="Dados para copiar"></textarea>
+<p id="svmsg" role="status"></p>
+</div>
+</section>
+
+<style>
+.dh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.dh h2{font-size:clamp(30px,4vw,40px);font-weight:800}
+.dh p{margin:4px 0 0;color:var(--mute)}
+.dh .btns{display:flex;flex-wrap:wrap;gap:8px}
+.dh button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600}
+.groups{display:grid;gap:20px 26px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.grp h3{font-size:22px;color:var(--gt);border-bottom:2px solid var(--gt);padding-bottom:4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.grp h3 small{font:500 14px Barlow,sans-serif;color:var(--mute)}
+.pl{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 2px;text-align:left}
+.pl .no{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);font:700 16px/1 "Barlow Condensed",sans-serif;flex:none}
+.pl.on .no{background:var(--g);color:#fff}
+.pl .t{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.pl .t small{color:var(--mute);font-size:13px}
+.pl.sec .t>span{color:var(--mute)}
+.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:end}
+.tag{font:600 13px/1 Barlow,sans-serif;padding:4px 6px;border-radius:6px;background:var(--card);color:var(--mute);white-space:nowrap}
+.tag.xi{background:var(--acc);color:#1b1400}
+.tag.inj{color:var(--bad)}
+.none{color:var(--mute);padding:8px 2px;margin:0}
+.src{margin-top:22px;color:var(--mute);font-size:14px;max-width:70ch}
+</style>
+<section class="depth" aria-label="Elenco por posição">
+<div class="dh"><div><h2>Elenco por posição</h2><p id="dsum"></p></div>
+<div class="btns"><button id="add">Adicionar jogador</button><button id="reset">Restaurar elenco original</button></div></div>
+<div class="groups" id="groups"></div>
+<p class="src">Elenco conforme o site oficial do Palmeiras e as escalações de dezembro de 2026; jogadores da base sem número informado. Posições secundárias são estimativas — toque num jogador para ajustar. Lesões e suspensões marcadas são do início de dezembro de 2026. Tudo o que você muda fica salvo neste navegador.</p>
+</section>
+</div></main>
+
+<style>
+dialog{border:0;border-radius:16px 16px 0 0;padding:0;width:min(560px,100%);max-width:100%;max-height:86vh;margin:auto auto 0;background:var(--bg);color:var(--ink);overflow:hidden;display:none;flex-direction:column}
+dialog[open]{display:flex}
+@media(min-width:700px){dialog{border-radius:16px;margin:auto}}
+dialog::backdrop{background:#000000a6}
+.sh{background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.sh h3{font-size:28px}
+.sb{padding:6px 16px 22px;overflow:auto}
+.x{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.sb h4{margin:16px 0 2px;font:600 14px Barlow,sans-serif;color:var(--mute)}
+.fld{display:grid;gap:4px;margin:12px 0}
+.fld label{font-weight:600}
+.fld input,.fld select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);width:100%}
+.row2{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px}
+.chks{display:flex;flex-wrap:wrap;gap:6px}
+.chks label{display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font-weight:500}
+.chks input{width:18px;height:18px;margin:0;accent-color:var(--g)}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.act button{min-height:44px;border-radius:10px;padding:0 16px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.act .pri{background:var(--g);color:#fff;border-color:var(--g)}
+.act .del{color:var(--bad)}
+.err{color:var(--bad);margin:6px 0 0}
+</style>
+<dialog id="dlg" aria-labelledby="dlgt"><div class="sh"><h3 id="dlgt"></h3><button class="x" id="dlgx" aria-label="Fechar">✕</button></div><div class="sb" id="dlgb"></div></dialog>
+
+<script>
+{
+const CODES={GOL:'Goleiro',ZAG:'Zagueiro',LD:'Lateral/ala direito',LE:'Lateral/ala esquerdo',VOL:'Volante',MC:'Meia central',MEI:'Meia ofensivo',PD:'Ponta direita',PE:'Ponta esquerda',CA:'Centroavante'};
+const GROUPS=[['GOL','Goleiros'],['ZAG','Zagueiros'],['LD','Laterais direitos'],['LE','Laterais esquerdos'],['VOL','Volantes'],['MC','Meias centrais'],['MEI','Meias ofensivos'],['PD','Pontas direitas'],['PE','Pontas esquerdas'],['CA','Centroavantes']];
+const NEAR={GOL:[],ZAG:['VOL'],LD:['PD'],LE:['PE'],VOL:['MC','ZAG'],MC:['VOL','MEI'],MEI:['MC','PD','PE'],PD:['PE','LD','MEI'],PE:['PD','LE','MEI'],CA:['PE','PD']};
+// [id, número, nome, nome curto, posição, também joga, base, observação]
+const P0=[
+['cmiguel',1,'Carlos Miguel','C. Miguel','GOL',[],0,''],
+['lomba',14,'Marcelo Lomba','Lomba','GOL',[],0,''],
+['bertinato',21,'Bruno Bertinato','Bertinato','GOL',[],0,''],
+['gomez',15,'Gustavo Gómez','G. Gómez','ZAG',[],0,''],
+['murilo',26,'Murilo','Murilo','ZAG',[],0,''],
+['barboza',2,'Alexander Barboza','Barboza','ZAG',[],0,''],
+['fuchs',3,'Bruno Fuchs','Fuchs','ZAG',[],0,''],
+['benedetti',43,'Benedetti','Benedetti','ZAG',['LE'],0,''],
+['kone',null,'Koné','Koné','ZAG',[],1,''],
+['giay',4,'Agustín Giay','Giay','LD',[],0,''],
+['khellven',12,'Khellven','Khellven','LD',[],0,''],
+['piquerez',22,'Joaquín Piquerez','Piquerez','LE',[],0,'Lesão na coxa'],
+['arthur',56,'Arthur','Arthur','LE',[],0,''],
+['jefte',6,'Jefté','Jefté','LE',[],0,'Suspensão preventiva'],
+['marlon',17,'Marlon Freitas','Marlon','VOL',['MC'],0,''],
+['larson',48,'Larson','Larson','VOL',['MC'],0,''],
+['martinez',32,'Emiliano Martínez','E. Martínez','VOL',['ZAG'],0,''],
+['andreas',8,'Andreas Pereira','Andreas','MC',['MEI','VOL'],0,''],
+['evangelista',30,'Lucas Evangelista','Evangelista','MC',['VOL'],0,''],
+['pacheco',null,'Luis Pacheco','Pacheco','MC',[],1,''],
+['mauricio',18,'Mauricio','Mauricio','MEI',['MC','PE'],0,''],
+['fanderson',7,'Felipe Anderson','F. Anderson','MEI',['PD','MC'],0,''],
+['bele',null,'Erick Belé','Belé','MEI',[],1,''],
+['arias',11,'Jhon Arias','Arias','PD',['MEI','PE'],0,''],
+['allan',null,'Allan','Allan','PD',['PE','MEI'],0,''],
+['sosa',19,'Ramón Sosa','Sosa','PE',['PD'],0,''],
+['paulinho',10,'Paulinho','Paulinho','PE',['CA'],0,'Lesão na panturrilha'],
+['flaco',42,'Flaco López','Flaco','CA',[],0,''],
+['roque',9,'Vitor Roque','V. Roque','CA',['PE'],0,''],
+['luighi',null,'Luighi','Luighi','CA',['PE'],1,''],
+['fabiano',null,'Fabiano','Fabiano','CA',[],1,''],
+['heittor',null,'Heittor','Heittor','CA',['PD','PE'],1,'']
+].map(([id,n,name,s,pos,alt,base,obs])=>({id,n,name,s,pos,alt,base:!!base,obs}));
+
+const F={
+'4-3-3':[['GOL',50,86],['LD',86,60],['ZAG',63,65],['ZAG',37,65],['LE',14,60],['VOL',50,47],['MC',74,36],['MC',26,36],['PD',84,17],['CA',50,10],['PE',16,17]],
+'4-2-3-1':[['GOL',50,86],['LD',86,60],['ZAG',63,65],['ZAG',37,65],['LE',14,60],['VOL',66,47],['VOL',34,47],['PD',85,28],['MEI',50,29],['PE',15,28],['CA',50,10]],
+'4-4-2':[['GOL',50,86],['LD',86,60],['ZAG',63,65],['ZAG',37,65],['LE',14,60],['PD',86,37],['MC',63,43],['MC',37,43],['PE',14,37],['CA',65,13],['CA',35,13]],
+'4-1-4-1':[['GOL',50,86],['LD',86,60],['ZAG',63,65],['ZAG',37,65],['LE',14,60],['VOL',50,49],['PD',86,29],['MC',64,31],['MC',36,31],['PE',14,29],['CA',50,10]],
+'4-1-2-1-2':[['GOL',50,86],['LD',86,60],['ZAG',63,65],['ZAG',37,65],['LE',14,60],['VOL',50,48],['MC',75,40],['MC',25,40],['MEI',50,29],['CA',65,10],['CA',35,10]],
+'3-4-3':[['GOL',50,86],['ZAG',76,66],['ZAG',50,68],['ZAG',24,66],['LD',88,44],['VOL',62,48],['VOL',38,48],['LE',12,44],['PD',82,17],['CA',50,10],['PE',18,17]],
+'3-5-2':[['GOL',50,86],['ZAG',76,66],['ZAG',50,68],['ZAG',24,66],['LD',89,44],['VOL',50,48],['MC',68,33],['MC',32,33],['LE',11,44],['CA',65,11],['CA',35,11]],
+'3-4-2-1':[['GOL',50,86],['ZAG',76,66],['ZAG',50,68],['ZAG',24,66],['LD',88,46],['VOL',62,49],['VOL',38,49],['LE',12,46],['MEI',68,28],['MEI',32,28],['CA',50,10]],
+'5-3-2':[['GOL',50,86],['LD',89,55],['ZAG',70,65],['ZAG',50,68],['ZAG',30,65],['LE',11,55],['VOL',50,48],['MC',74,36],['MC',26,36],['CA',65,12],['CA',35,12]]
+};
+// Escalação contra o Toluca, 09/12/2026
+const LAST={f:'3-4-3',xi:['cmiguel','murilo','gomez','barboza','giay','marlon','evangelista','arthur','arias','flaco','sosa']};
+const KEY='palmeiras-escalacao-v1';
+const $=i=>document.getElementById(i);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fresh=()=>({f:LAST.f,xi:LAST.xi.slice(),lay:{},pl:P0.map(p=>({...p,alt:p.alt.slice()})),alt:true,base:true,saves:[]});
+const valid=d=>d&&F[d.f]&&Array.isArray(d.xi)&&Array.isArray(d.pl)&&d.pl.length>0;
+
+let S=fresh(),hist=[],dragOn=false,ctx=null,resetArm=false;
+const pitch=$('pitch'),dlg=$('dlg'),dlgB=$('dlgb');
+
+const byId=id=>S.pl.find(p=>p.id===id);
+const slots=f=>S.lay[f]||F[f].map(([c,x,y])=>({c,x,y}));
+const ensureLay=()=>{if(!S.lay[S.f])S.lay[S.f]=slots(S.f).map(o=>({...o}))};
+const score=(p,c)=>p.pos===c?3:p.alt.includes(c)?2:(NEAR[c].includes(p.pos)||p.alt.some(a=>NEAR[c].includes(a)))?1:0;
+const pool=()=>S.pl.filter(p=>S.base||!p.base||S.xi.includes(p.id));
+const rank=(c,list)=>list.map((p,k)=>({p,k,sc:score(p,c)})).sort((a,b)=>b.sc-a.sc||(a.p.obs?1:0)-(b.p.obs?1:0)||(a.p.base?1:0)-(b.p.base?1:0)||a.k-b.k);
+function push(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+function norm(){const n=slots(S.f).length;S.xi=S.xi.slice(0,n);while(S.xi.length<n)S.xi.push(null);S.xi=S.xi.map((id,i)=>id&&byId(id)&&S.xi.indexOf(id)===i?id:null)}
+
+function fill(xi,sl){
+  for(const th of [3,2,1,0])sl.forEach((s,i)=>{
+    if(xi[i])return;
+    if(th===0&&s.c==='GOL')return;
+    const free=pool().filter(p=>!xi.includes(p.id));
+    const best=rank(s.c,free).find(r=>r.sc>=th);
+    if(best)xi[i]=best.p.id;
+  });
+  return xi;
+}
+function toFormation(nf){
+  const os=slots(S.f),ns=slots(nf);
+  const old=S.xi.map((id,i)=>({id,c:os[i]?.c,x:os[i]?.x})).filter(o=>o.id&&byId(o.id));
+  const xi=Array(ns.length).fill(null),used=new Set();
+  ns.forEach((s,i)=>{let b=null;for(const o of old)if(!used.has(o.id)&&o.c===s.c&&(!b||Math.abs(o.x-s.x)<Math.abs(b.x-s.x)))b=o;if(b){xi[i]=b.id;used.add(b.id)}});
+  ns.forEach((s,i)=>{if(xi[i])return;const r=rank(s.c,old.filter(o=>!used.has(o.id)).map(o=>byId(o.id))).find(r=>r.sc>=2);if(r){xi[i]=r.p.id;used.add(r.p.id)}});
+  S.f=nf;S.xi=fill(xi,ns);
+}
+
+function render(){
+  norm();
+  const sl=slots(S.f);
+  $('f').value=S.f;$('alt').checked=S.alt;$('base').checked=S.base;$('drag').checked=dragOn;
+  $('undo').disabled=!hist.length;
+  $('rlay').hidden=!S.lay[S.f];
+  pitch.classList.toggle('drag',dragOn);
+  $('hint').textContent=dragOn?'Arraste as posições pelo campo. Desligue “Arrastar posições” para escalar.':'Toque numa posição para trocar o jogador ou a função.';
+  const bench=pool().filter(p=>!S.xi.includes(p.id));
+  const seen={};
+  pitch.querySelectorAll('.tok').forEach(e=>e.remove());
+  pitch.insertAdjacentHTML('beforeend',sl.map((s,i)=>{
+    const p=byId(S.xi[i]);
+    let alts=[];
+    if(S.alt){
+      const list=rank(s.c,bench).filter(r=>r.sc>=2).map(r=>r.p);
+      const k=seen[s.c]=(seen[s.c]??-1)+1;
+      const st=list.length>2?(k*2)%list.length:0;
+      alts=[list[st],list[(st+1)%list.length]].filter((a,j,arr)=>a&&arr.indexOf(a)===j);
+    }
+    return `<button class="tok${s.c==='GOL'?' gk':''}${p?'':' empty'}${p&&p.obs?' warn':''}" data-i="${i}" style="left:${s.x}%;top:${s.y}%" aria-label="${esc(CODES[s.c])}: ${p?esc(p.name):'vazio'}"><span class="shirt">${p?esc(p.n??'·'):'+'}<i class="code">${s.c}</i></span><span class="nm">${p?esc(p.s||p.name):'Escolher'}</span>${alts.length?`<span class="alts">${alts.map(a=>`<span>${esc(a.s||a.name)}</span>`).join('')}</span>`:''}</button>`;
+  }).join(''));
+  const vis=pool(),nb=S.pl.filter(p=>p.base).length,ne=S.xi.filter(Boolean).length;
+  $('sum').textContent=`${S.pl.length} jogadores (${nb} da base) · ${S.f} · ${ne} de 11 escalados`;
+  $('dsum').textContent=`${vis.length} jogadores visíveis. Destaque amarelo = no XI.`;
+  const xiCode=id=>{const i=S.xi.indexOf(id);return i<0?'':sl[i].c};
+  $('groups').innerHTML=GROUPS.map(([c,t])=>{
+    const prim=vis.filter(p=>p.pos===c),sec=vis.filter(p=>p.pos!==c&&p.alt.includes(c));
+    const row=(p,isSec)=>{const x=xiCode(p.id);return `<button class="pl${x?' on':''}${isSec?' sec':''}" data-p="${esc(p.id)}"><span class="no">${esc(p.n??'–')}</span><span class="t"><span>${esc(p.name)}</span>${isSec?`<small>Também joga · ${esc(CODES[p.pos])}</small>`:p.obs?`<small class="tag inj" style="padding:0;background:none">${esc(p.obs)}</small>`:''}</span><span class="tags">${x?`<span class="tag xi">XI · ${x}</span>`:''}${p.base?'<span class="tag">Base</span>':''}</span></button>`};
+    return `<div class="grp"><h3>${t}<small>${prim.length}</small></h3>${prim.map(p=>row(p,0)).join('')}${sec.map(p=>row(p,1)).join('')}${prim.length+sec.length?'':'<p class="none">Nenhum jogador.</p>'}</div>`;
+  }).join('');
+  $('svl').innerHTML=S.saves.length?S.saves.map((v,k)=>`<div class="svi"><span class="t">${esc(v.name)}<small>${esc(v.f)} · ${esc(v.at)}</small></span><button data-load="${k}">Carregar</button><button class="del" data-rm="${k}" aria-label="Apagar ${esc(v.name)}">Apagar</button></div>`).join(''):'<p>Nenhuma escalação salva ainda.</p>';
+  if(dlg.open&&ctx?.t==='slot')openSlot(ctx.i);
+}
+
+function show(title,html){$('dlgt').textContent=title;dlgB.innerHTML=html;if(!dlg.open)dlg.showModal()}
+function openSlot(i){
+  ctx={t:'slot',i};
+  const s=slots(S.f)[i],cur=S.xi[i],sl=slots(S.f);
+  const r=rank(s.c,pool());
+  const lab=['Outros','Adaptados','Também jogam aí','Posição principal'];
+  let html=`<div class="fld"><label for="sc">Função desta posição</label><select id="sc">${Object.entries(CODES).map(([k,v])=>`<option value="${k}"${k===s.c?' selected':''}>${k} · ${v}</option>`).join('')}</select></div>`;
+  for(const lv of [3,2,1,0]){
+    const g=r.filter(x=>x.sc===lv);if(!g.length)continue;
+    html+=`<h4>${lab[lv]}</h4>`+g.map(({p})=>{const j=S.xi.indexOf(p.id);return `<button class="pl${p.id===cur?' on':''}" data-pick="${esc(p.id)}"><span class="no">${esc(p.n??'–')}</span><span class="t"><span>${esc(p.name)}</span><small>${esc(CODES[p.pos])}${p.obs?' · '+esc(p.obs):''}</small></span><span class="tags">${p.id===cur?'<span class="tag xi">Atual</span>':j>=0?`<span class="tag">No XI · ${sl[j].c}</span>`:''}${p.base?'<span class="tag">Base</span>':''}</span></button>`}).join('');
+  }
+  if(cur)html+=`<div class="act"><button data-empty>Deixar posição vazia</button></div>`;
+  show(`Escolher ${CODES[s.c].toLowerCase()}`,html);
+}
+function openPlayer(id){
+  ctx={t:'pl',id};
+  const p=id?byId(id):{n:null,name:'',s:'',pos:'MC',alt:[],base:false,obs:''};
+  const html=`<div class="row2"><div class="fld"><label for="ep-n">Número</label><input id="ep-n" type="number" min="1" max="99" inputmode="numeric" value="${esc(p.n??'')}"></div>
+<div class="fld"><label for="ep-name">Nome</label><input id="ep-name" value="${esc(p.name)}" autocomplete="off"></div></div>
+<div class="fld"><label for="ep-s">Nome no campo</label><input id="ep-s" value="${esc(p.s)}" autocomplete="off" placeholder="Opcional, ex.: G. Gómez"></div>
+<div class="fld"><label for="ep-pos">Posição principal</label><select id="ep-pos">${Object.entries(CODES).map(([k,v])=>`<option value="${k}"${k===p.pos?' selected':''}>${k} · ${v}</option>`).join('')}</select></div>
+<h4>Também joga como</h4><div class="chks">${Object.keys(CODES).map(k=>`<label><input type="checkbox" id="ep-a-${k}" value="${k}"${p.alt.includes(k)?' checked':''}>${k}</label>`).join('')}</div>
+<div class="fld"><label for="ep-obs">Observação</label><input id="ep-obs" value="${esc(p.obs)}" autocomplete="off" placeholder="Lesão, suspensão…"></div>
+<div class="chks"><label><input type="checkbox" id="ep-base"${p.base?' checked':''}>Jogador da base</label></div>
+<p class="err" id="ep-err" hidden>Informe o nome.</p>
+<div class="act"><button class="pri" data-save>Salvar</button>${id?'<button class="del" data-del>Remover do elenco</button>':''}</div>`;
+  show(id?p.name:'Novo jogador',html);
+}
+
+dlgB.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(ctx?.t==='slot'){
+    const i=ctx.i;
+    if(b.dataset.pick){const id=b.dataset.pick;push();const j=S.xi.indexOf(id);if(j>=0)S.xi[j]=S.xi[i];S.xi[i]=id;dlg.close();save()}
+    else if('empty' in b.dataset){push();S.xi[i]=null;dlg.close();save()}
+  }else if(ctx?.t==='pl'){
+    if('save' in b.dataset){
+      const name=$('ep-name').value.trim();
+      if(!name){$('ep-err').hidden=false;return}
+      const nv=parseInt($('ep-n').value,10),pos=$('ep-pos').value;
+      const o={n:Number.isFinite(nv)?nv:null,name,s:$('ep-s').value.trim(),pos,alt:Object.keys(CODES).filter(k=>k!==pos&&$('ep-a-'+k).checked),base:$('ep-base').checked,obs:$('ep-obs').value.trim()};
+      push();
+      if(ctx.id)Object.assign(byId(ctx.id),o);else S.pl.push({id:'u'+Date.now(),...o});
+      dlg.close();save();
+    }else if('del' in b.dataset){
+      push();S.pl=S.pl.filter(p=>p.id!==ctx.id);S.xi=S.xi.map(x=>x===ctx.id?null:x);dlg.close();save();
+    }
+  }
+});
+dlgB.addEventListener('change',e=>{
+  if(e.target.id==='sc'&&ctx?.t==='slot'){push();ensureLay();S.lay[S.f][ctx.i].c=e.target.value;save()}
+});
+$('dlgx').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{ctx=null});
+
+pitch.addEventListener('click',e=>{const t=e.target.closest('.tok');if(!t||dragOn)return;openSlot(+t.dataset.i)});
+let dr=null;
+pitch.addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.tok');if(!t||!dragOn)return;
+  e.preventDefault();push();ensureLay();dr={i:+t.dataset.i,t};
+  try{t.setPointerCapture(e.pointerId)}catch(_){}
+});
+pitch.addEventListener('pointermove',e=>{
+  if(!dr)return;
+  const r=pitch.getBoundingClientRect(),s=S.lay[S.f][dr.i];
+  s.x=Math.round(clamp((e.clientX-r.left)/r.width*100,6,94)*10)/10;
+  s.y=Math.round(clamp((e.clientY-r.top)/r.height*100,6,88)*10)/10;
+  dr.t.style.left=s.x+'%';dr.t.style.top=s.y+'%';
+});
+const endDrag=()=>{if(dr){dr=null;save()}};
+pitch.addEventListener('pointerup',endDrag);pitch.addEventListener('pointercancel',endDrag);
+
+$('groups').addEventListener('click',e=>{const b=e.target.closest('.pl');if(b)openPlayer(b.dataset.p)});
+$('f').innerHTML=Object.keys(F).map(k=>`<option value="${k}">${k}</option>`).join('');
+$('f').addEventListener('change',e=>{push();toFormation(e.target.value);save()});
+$('auto').addEventListener('click',()=>{push();S.xi=fill(Array(slots(S.f).length).fill(null),slots(S.f));save()});
+$('last').addEventListener('click',()=>{push();S.f=LAST.f;S.xi=LAST.xi.map(id=>byId(id)?id:null);save()});
+$('undo').addEventListener('click',()=>{const h=hist.pop();if(h){S=JSON.parse(h);save()}});
+$('alt').addEventListener('change',e=>{S.alt=e.target.checked;save()});
+$('base').addEventListener('change',e=>{push();S.base=e.target.checked;save()});
+$('drag').addEventListener('change',e=>{dragOn=e.target.checked;render()});
+$('rlay').addEventListener('click',()=>{push();delete S.lay[S.f];save()});
+$('add').addEventListener('click',()=>openPlayer(null));
+$('reset').addEventListener('click',e=>{
+  if(!resetArm){resetArm=true;e.target.textContent='Toque de novo para confirmar';setTimeout(()=>{resetArm=false;e.target.textContent='Restaurar elenco original'},4000);return}
+  resetArm=false;e.target.textContent='Restaurar elenco original';push();const sv=S.saves;
+  const apply=j=>{S=j||fresh();delete S.app;delete S.v;S.lay=S.lay||{};S.saves=sv;save()};
+  fetch('dados.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>apply(valid(j)?j:null)).catch(()=>apply(null));
+});
+
+const msg=t=>{$('svmsg').textContent=t;clearTimeout(msg.h);msg.h=setTimeout(()=>{$('svmsg').textContent=''},5000)};
+const dump=()=>JSON.stringify({app:'elenco-palmeiras',v:1,...S},null,1);
+$('svb').addEventListener('click',()=>{
+  const name=$('svn').value.trim()||`Escalação ${S.saves.length+1}`;
+  push();
+  const o={name,f:S.f,xi:S.xi.slice(),lay:S.lay[S.f]?S.lay[S.f].map(x=>({...x})):null,at:new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})};
+  const k=S.saves.findIndex(v=>v.name===name);
+  if(k>=0)S.saves[k]=o;else S.saves.unshift(o);
+  $('svn').value='';save();msg(`“${name}” salva.`);
+});
+$('svl').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.load){const v=S.saves[+b.dataset.load];if(!v||!F[v.f])return;push();S.f=v.f;S.xi=v.xi.slice();if(v.lay)S.lay[v.f]=v.lay.map(x=>({...x}));else delete S.lay[v.f];save();msg(`“${v.name}” carregada.`);scrollTo({top:0,behavior:'smooth'})}
+  else if(b.dataset.rm){const v=S.saves[+b.dataset.rm];push();S.saves.splice(+b.dataset.rm,1);save();msg(`“${v.name}” apagada. Use Desfazer para recuperar.`)}
+});
+$('exp').addEventListener('click',()=>{
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download='dados.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('Arquivo dados.json gerado. Se o download não começar, use Copiar dados.')}
+  catch(e){msg('Download bloqueado aqui. Use Copiar dados.')}
+});
+$('cpy').addEventListener('click',()=>{
+  const t=dump(),ta=$('cpt');
+  navigator.clipboard.writeText(t).then(()=>{ta.hidden=true;msg('Dados copiados.')},()=>{ta.value=t;ta.hidden=false;ta.select();msg('Selecione o texto abaixo e copie.')});
+});
+$('imp').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{const d=JSON.parse(t);if(!valid(d))throw 0;push();delete d.app;delete d.v;S=d;S.lay=S.lay||{};S.saves=S.saves||[];save();msg('Dados importados.')}).catch(()=>msg('Arquivo inválido.')).finally(()=>{e.target.value=''});
+});
+
+addEventListener('claude:export',e=>{
+  const sl=slots(S.f);
+  e.detail.setRows('#groups',S.pl.map(p=>{const i=S.xi.indexOf(p.id);return{'Número':p.n??'','Jogador':p.name,'Posição':CODES[p.pos],'Também joga':p.alt.join(', '),'Base':p.base?'Sim':'','No XI':i>=0?`${S.f} · ${sl[i].c}`:'','Observação':p.obs}}));
+});
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+function start(d){
+  let got=false;
+  if(valid(d)){S=d;got=true}
+  else{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(valid(v)){S=v;got=true}}catch(e){}}
+  S.lay=S.lay||{};S.saves=S.saves||[];
+  render();
+  // Sem nada salvo neste navegador: usa o dados.json publicado ao lado da página, se existir
+  if(!got)fetch('dados.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!valid(j)||hist.length)return;
+    delete j.app;delete j.v;S=j;S.lay=S.lay||{};S.saves=S.saves||[];render();
+  }).catch(()=>{});
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
