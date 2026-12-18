@@ -19,10 +19,11 @@ As fontes vêm do Google Fonts; sem internet, o navegador usa uma fonte do siste
 - **9 formações:** 4-3-3, 4-2-3-1, 4-4-2, 4-1-4-1, 4-1-2-1-2 (losango), 3-4-3, 3-5-2, 3-4-2-1 e 5-3-2. Ao trocar de formação, o app tenta manter cada jogador na mesma função.
 - **Trocar jogador:** toque numa posição do campo. A lista separa quem joga ali de origem, quem também joga ali, os adaptados e os demais. Se o jogador escolhido já estiver no XI, os dois trocam de lugar.
 - **Mudar a função de uma posição:** no mesmo painel (ex.: transformar um MC em MEI).
-- **Opções por posição:** mostra até 2 reservas da função embaixo de cada titular.
+- **Opções por posição:** mostra até 2 reservas da função embaixo de cada titular, numerados pela ordem de reservas (ex.: "1º Fuchs").
 - **Arrastar posições:** monta um desenho tático próprio; "Restaurar desenho" volta ao original.
 - **Auto-escalar**, **Último XI** e **Desfazer**.
 - **Incluir base:** mostra ou esconde os jogadores da base.
+- **Ordenar reservas:** defina a ordem de cada posição com ↑ ↓ para saber quem é o reserva imediato. A ordem vale para as opções no campo, para a lista de escolha e para o Auto-escalar.
 - **Salvar elenco e formação:** guarde com um nome uma cópia do elenco (com suas edições), da formação e dos titulares; carregue ou apague depois.
 - **Removidos do elenco:** aba fixa no rodapé com os jogadores removidos, para voltar ao elenco ou excluir de vez.
 - **Backup em arquivo:** baixe, copie ou importe um `dados.json` com tudo (elenco editado, formações, salvamentos e removidos).
@@ -103,7 +104,8 @@ O arquivo tem:
 - `xi`: ids dos 11 titulares, na ordem das posições da formação (`null` = vazio).
 - `lay`: desenhos customizados por formação. `{}` = desenho padrão.
 - `pl`: o elenco. Cada jogador tem `id`, `n` (número), `name`, `s` (nome curto), `pos`, `alt` (posições secundárias), `base` (`true`/`false`) e `obs`. Os campos significam o mesmo que na tabela abaixo.
-- `saves`: salvamentos com nome (cada um com `name`, `f`, `xi`, `lay`, `pl` e `at`).
+- `saves`: salvamentos com nome (cada um com `name`, `f`, `xi`, `lay`, `pl`, `ord` e `at`).
+- `ord`: ordem de reservas por posição, ex.: `{"ZAG":["gomez","murilo","barboza","fuchs"]}`. Quem não estiver na lista vai para o fim, na ordem padrão.
 - `out`: jogadores removidos (mesmos campos de `pl`, mais `rm` = data da remoção).
 - `alt` / `base`: estado dos botões "Opções por posição" e "Incluir base".
 
@@ -177,6 +179,17 @@ No topo do arquivo, em `:root`:
 ### Se mudar a estrutura dos dados salvos
 
 Se alterar o formato do estado (o objeto `S`, o mesmo do `dados.json`), troque a chave `KEY` (ex.: `palmeiras-escalacao-v2`) para que dados antigos salvos no navegador não quebrem a página.
+
+## Ordem de reservas
+
+Em **Elenco por posição**, toque em **Ordenar reservas** e use ↑ ↓ para mudar a ordem dentro de cada posição. Toque em **Concluir ordem** para sair.
+
+- A lista de cada posição inclui quem joga ali de origem e quem "também joga" ali, então um volante pode ser o 1º reserva da zaga, por exemplo.
+- Fora do modo de ordenação, cada jogador que não é titular mostra a etiqueta "1º reserva", "2º reserva" etc. O 1º reserva é o reserva imediato.
+- **No campo**, as opções embaixo de cada titular seguem essa ordem e trazem o número. Quando há mais de uma posição igual (ex.: 3 zagueiros), os reservas são distribuídos: o 1º fica embaixo do primeiro zagueiro, o 2º embaixo do segundo, e assim por diante.
+- O **Auto-escalar** escolhe na mesma ordem (pulando quem tem observação de lesão/suspensão). Por isso, quem você colocar no topo da lista passa à frente dos titulares atuais.
+- Enquanto você não mexe na ordem, vale a padrão: posição principal antes de secundária, sem observação antes de com observação, profissionais antes da base.
+- A ordem é salva junto com o elenco em **Salvar elenco e formação** e no `dados.json`.
 
 ## Fluxo sugerido com git
 
