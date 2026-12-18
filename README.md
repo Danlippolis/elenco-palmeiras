@@ -25,9 +25,9 @@ As fontes vêm do Google Fonts; sem internet, o navegador usa uma fonte do siste
 - **Incluir base:** mostra ou esconde os jogadores da base.
 - **Ordenar reservas:** defina a ordem de cada posição com ↑ ↓ para saber quem é o reserva imediato. A ordem vale para as opções no campo, para a lista de escolha e para o Auto-escalar.
 - **Salvar elenco e formação:** guarde com um nome uma cópia do elenco (com suas edições), da formação e dos titulares; carregue ou apague depois.
-- **Removidos do elenco:** aba fixa no rodapé com os jogadores removidos, para voltar ao elenco ou excluir de vez.
-- **Backup em arquivo:** baixe, copie ou importe um `dados.json` com tudo (elenco editado, formações, salvamentos e removidos).
-- **Elenco por posição:** lista agrupada por posição. Toque num jogador para editar número, nome, posição principal, posições secundárias, observação (lesão/suspensão) ou para removê-lo (ele vai para a aba **Removidos do elenco**). Também dá para adicionar jogadores.
+- **Jogadores sem posição:** aba fixa no rodapé com os jogadores do elenco que ainda não têm posição definida, para definir a posição ou excluir.
+- **Backup em arquivo:** baixe, copie ou importe um `dados.json` com tudo (elenco editado, formações, salvamentos e ordem de reservas).
+- **Elenco por posição:** lista agrupada por posição. Toque num jogador para editar número, nome, posição principal, posições secundárias, observação (lesão/suspensão) para tirá-lo da posição (ele vai para a aba **Jogadores sem posição**) ou para excluí-lo do elenco. Também dá para adicionar jogadores.
 
 ## Como abrir
 
@@ -54,17 +54,29 @@ Tudo o que você muda na tela (formação, XI, posições arrastadas, jogadores 
 
 Em **Salvar elenco e formação**, dê um nome e toque em **Salvar**. O app guarda uma cópia do **elenco inteiro** (com números, posições e observações editados), da **formação**, dos **titulares** e do desenho das posições, se você arrastou.
 
-- **Carregar** volta tudo como estava naquele momento. Quem está no elenco atual e não existia no salvamento vai para a aba **Removidos do elenco**, para não se perder.
+- **Carregar** volta tudo como estava naquele momento. O elenco atual é substituído pelo do salvamento; se carregou o errado, use **Desfazer**.
 - **Apagar** remove o salvamento (dá para recuperar com **Desfazer**).
 - Usar um nome que já existe substitui o salvamento antigo.
 - Salvamentos feitos antes desta versão guardam só a escalação e aparecem como "só escalação".
 
-### 3. Removidos do elenco (aba no rodapé)
+### 3. Jogadores sem posição (aba no rodapé)
 
-Ao remover um jogador (toque nele em "Elenco por posição" → **Remover do elenco**), ele não some: vai para a aba **Removidos do elenco**, fixa no rodapé, com a data da remoção. Toque na aba para abrir.
+A aba **Jogadores sem posição**, fixa no rodapé, lista quem está no elenco mas não tem posição definida. O número ao lado do título mostra quantos são. Toque na aba para abrir.
 
-- **Voltar ao elenco** devolve o jogador para a posição em que ele estava na lista. Se era titular, escale de novo pelo campo.
-- **Excluir** apaga de vez (dá para recuperar com **Desfazer**).
+Um jogador entra nessa aba quando:
+- você toca nele em "Elenco por posição" e escolhe **Tirar da posição**. Ele sai do XI e das listas de posição, mas continua no elenco;
+- você cadastra alguém com **Adicionar jogador** e deixa a posição como "Sem posição" (o padrão de um jogador novo);
+- você escolhe "Sem posição" no cadastro de um jogador.
+
+Em cada jogador da aba:
+- **Definir posição** abre o cadastro para escolher a posição principal e as secundárias. Ao salvar, ele volta para "Elenco por posição".
+- **Excluir** tira o jogador do elenco (dá para recuperar com **Desfazer**).
+
+Para excluir alguém que tem posição, toque nele em "Elenco por posição" e use **Excluir do elenco**.
+
+Jogadores sem posição ainda podem ser escalados manualmente: aparecem em "Outros" ao tocar numa posição do campo.
+
+> Quem usou a versão anterior: os jogadores que estavam na aba "Removidos do elenco" voltam ao elenco como "sem posição", para você decidir se define a posição ou exclui.
 
 ### 4. Backup em arquivo
 
@@ -103,10 +115,9 @@ O arquivo tem:
 - `f`: formação inicial (uma das chaves de `F`, ex.: `"3-4-3"`).
 - `xi`: ids dos 11 titulares, na ordem das posições da formação (`null` = vazio).
 - `lay`: desenhos customizados por formação. `{}` = desenho padrão.
-- `pl`: o elenco. Cada jogador tem `id`, `n` (número), `name`, `s` (nome curto), `pos`, `alt` (posições secundárias), `base` (`true`/`false`) e `obs`. Os campos significam o mesmo que na tabela abaixo.
+- `pl`: o elenco. Cada jogador tem `id`, `n` (número), `name`, `s` (nome curto), `pos` (`""` = sem posição), `alt` (posições secundárias), `base` (`true`/`false`) e `obs`. Os campos significam o mesmo que na tabela abaixo.
 - `saves`: salvamentos com nome (cada um com `name`, `f`, `xi`, `lay`, `pl`, `ord` e `at`).
 - `ord`: ordem de reservas por posição, ex.: `{"ZAG":["gomez","murilo","barboza","fuchs"]}`. Quem não estiver na lista vai para o fim, na ordem padrão.
-- `out`: jogadores removidos (mesmos campos de `pl`, mais `rm` = data da remoção).
 - `alt` / `base`: estado dos botões "Opções por posição" e "Incluir base".
 
 Exemplo de jogador: `{"id":"flaco","n":42,"name":"Flaco López","s":"Flaco","pos":"CA","alt":[],"base":false,"obs":""}`. Confira se o JSON continua válido (vírgulas, aspas); se estiver inválido, a página ignora o arquivo e usa o elenco do código.

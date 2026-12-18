@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Escalação do Palmeiras</title>
-<meta name="claude:search" content="Visualizador de escalação do Palmeiras com campo de futebol interativo. Escolha a formação tática (4-3-3, 3-4-3, 4-2-3-1, 3-5-2 e outras), toque em cada posição para escalar jogadores do elenco, arraste as posições para customizar o desenho, veja as opções do elenco por posição, defina a ordem de reservas de cada posição, salve elenco e formação com nome ou em arquivo de backup e recupere jogadores removidos numa aba no rodapé. Lembra uma prancheta tática ou um montador de time no estilo Football Manager.">
+<meta name="claude:search" content="Visualizador de escalação do Palmeiras com campo de futebol interativo. Escolha a formação tática (4-3-3, 3-4-3, 4-2-3-1, 3-5-2 e outras), toque em cada posição para escalar jogadores do elenco, arraste as posições para customizar o desenho, veja as opções do elenco por posição, defina a ordem de reservas de cada posição, salve elenco e formação com nome ou em arquivo de backup e veja numa aba no rodapé os jogadores do elenco que estão sem posição definida. Lembra uma prancheta tática ou um montador de time no estilo Football Manager.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -145,7 +145,7 @@ main{padding-block:22px 36px}
 <div class="dh"><div><h2>Elenco por posição</h2><p id="dsum"></p></div>
 <div class="btns"><button id="ord" aria-pressed="false">Ordenar reservas</button><button id="add">Adicionar jogador</button></div></div>
 <div class="groups" id="groups"></div>
-<p class="src">Elenco conforme o site oficial do Palmeiras e as escalações de dezembro de 2026; jogadores da base sem número informado. Posições secundárias são estimativas — toque num jogador para ajustar. Lesões e suspensões marcadas são do início de dezembro de 2026. Tudo o que você muda fica salvo neste navegador; jogadores removidos ficam na aba do rodapé.</p>
+<p class="src">Elenco conforme o site oficial do Palmeiras e as escalações de dezembro de 2026; jogadores da base sem número informado. Posições secundárias são estimativas — toque num jogador para ajustar. Lesões e suspensões marcadas são do início de dezembro de 2026. Tudo o que você muda fica salvo neste navegador; jogadores sem posição definida ficam na aba do rodapé.</p>
 </section>
 </div></main>
 
@@ -164,10 +164,11 @@ footer details[open] summary::after{content:"▼"}
 .oi .t small{display:block;color:#cfe5d7;font-size:13px}
 .oi button{min-height:44px;border-radius:10px;border:1px solid #2f8a5a;background:#00361e;color:#fff;padding:0 12px;font-weight:600}
 .oi .del{color:#ffb4ab}
+.oi .tag{background:var(--acc);color:#1b1400}
 footer .none{color:#cfe5d7}
 #outmsg{color:var(--acc);font-weight:600;margin:4px 0}
 </style>
-<footer><details id="outd"><summary>Removidos do elenco <span id="outn">0</span></summary><div class="outw"><p id="outmsg" role="status"></p><div id="outl"></div></div></details></footer>
+<footer><details id="outd"><summary>Jogadores sem posição <span id="outn">0</span></summary><div class="outw"><p id="outmsg" role="status"></p><div id="outl"></div></div></details></footer>
 
 <style>
 dialog{border:0;border-radius:16px 16px 0 0;padding:0;width:min(560px,100%);max-width:100%;max-height:86vh;margin:auto auto 0;background:var(--bg);color:var(--ink);overflow:hidden;display:none;flex-direction:column}
@@ -249,13 +250,19 @@ const F={
 // Escalação contra o Toluca, 09/12/2026
 const LAST={f:'3-4-3',xi:['cmiguel','murilo','gomez','barboza','giay','marlon','evangelista','arthur','arias','flaco','sosa']};
 const KEY='palmeiras-escalacao-v1';
+const posName=c=>CODES[c]||'Sem posição';
 const $=i=>document.getElementById(i);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const fresh=()=>({f:LAST.f,xi:LAST.xi.slice(),lay:{},pl:P0.map(p=>({...p,alt:p.alt.slice()})),alt:true,base:true,saves:[],out:[],ord:{}});
+const fresh=()=>({f:LAST.f,xi:LAST.xi.slice(),lay:{},pl:P0.map(p=>({...p,alt:p.alt.slice()})),alt:true,base:true,saves:[],ord:{}});
 const cl=p=>({...p,alt:p.alt.slice()});
 const stamp=()=>new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
-const fix=()=>{S.lay=S.lay||{};S.saves=S.saves||[];S.out=S.out||[];S.ord=S.ord||{}};
+const fix=()=>{
+  S.lay=S.lay||{};S.saves=S.saves||[];S.ord=S.ord||{};
+  // versão anterior tinha "Removidos do elenco" (S.out): esses jogadores voltam ao elenco sem posição
+  if(Array.isArray(S.out))S.out.forEach(({rm,why,ix,...p})=>{if(!byId(p.id))S.pl.push({...p,alt:[],pos:''})});
+  delete S.out;
+};
 const valid=d=>d&&F[d.f]&&Array.isArray(d.xi)&&Array.isArray(d.pl)&&d.pl.length>0;
 
 let S=fresh(),hist=[],dragOn=false,ctx=null,ordOn=false;
@@ -316,7 +323,8 @@ function render(){
     return `<button class="tok${s.c==='GOL'?' gk':''}${p?'':' empty'}${p&&p.obs?' warn':''}" data-i="${i}" style="left:${s.x}%;top:${s.y}%" aria-label="${esc(CODES[s.c])}: ${p?esc(p.name):'vazio'}"><span class="shirt">${p?esc(p.n??'·'):'+'}<i class="code">${s.c}</i></span><span class="nm">${p?esc(p.s||p.name):'Escolher'}</span>${alts.length?`<span class="alts">${alts.map(([a,r])=>`<span>${r}º ${esc(a.s||a.name)}</span>`).join('')}</span>`:''}</button>`;
   }).join(''));
   const vis=pool(),nb=S.pl.filter(p=>p.base).length,ne=S.xi.filter(Boolean).length;
-  $('sum').textContent=`${S.pl.length} jogadores (${nb} da base) · ${S.f} · ${ne} de 11 escalados`;
+  const nn=S.pl.filter(p=>!CODES[p.pos]).length;
+  $('sum').textContent=`${S.pl.length} jogadores (${nb} da base${nn?`, ${nn} sem posição`:''}) · ${S.f} · ${ne} de 11 escalados`;
   $('dsum').textContent=ordOn?'Use ↑ ↓ para definir a ordem de reservas de cada posição.':`${vis.length} jogadores visíveis. Amarelo = no XI; “1º reserva” = reserva imediato.`;
   $('ord').textContent=ordOn?'Concluir ordem':'Ordenar reservas';$('ord').setAttribute('aria-pressed',ordOn);
   const xiCode=id=>{const i=S.xi.indexOf(id);return i<0?'':sl[i].c};
@@ -324,7 +332,7 @@ function render(){
     const list=depth(c,vis),prim=list.filter(p=>p.pos===c).length;let rr=0;
     const row=(p,j)=>{
       const x=xiCode(p.id),sec=p.pos!==c,nm=esc(p.name),id=esc(p.id);
-      const sm=[sec?`Também joga · ${esc(CODES[p.pos])}`:'',p.obs?`<span class="inj">${esc(p.obs)}</span>`:''].filter(Boolean).join(' · ');
+      const sm=[sec?`Também joga · ${esc(posName(p.pos))}`:'',p.obs?`<span class="inj">${esc(p.obs)}</span>`:''].filter(Boolean).join(' · ');
       const inner=`<span class="no">${esc(p.n??'–')}</span><span class="t"><span>${nm}</span>${sm?`<small>${sm}</small>`:''}</span><span class="tags">${x?`<span class="tag xi">XI · ${x}</span>`:`<span class="tag rk">${++rr}º reserva</span>`}${p.base?'<span class="tag">Base</span>':''}</span>`;
       const cls=`pl${x?' on':''}${sec?' sec':''}`;
       return ordOn?`<div class="${cls} ordr">${inner}<span class="mv"><button data-mv="-1" data-c="${c}" data-id="${id}" aria-label="Subir ${nm}"${j?'':' disabled'}>↑</button><button data-mv="1" data-c="${c}" data-id="${id}" aria-label="Descer ${nm}"${j<list.length-1?'':' disabled'}>↓</button></span></div>`:`<button class="${cls}" data-p="${id}">${inner}</button>`;
@@ -332,8 +340,9 @@ function render(){
     return `<div class="grp"><h3>${t}<small>${prim}</small></h3>${list.map(row).join('')}${list.length?'':'<p class="none">Nenhum jogador.</p>'}</div>`;
   }).join('');
   $('svl').innerHTML=S.saves.length?S.saves.map((v,k)=>`<div class="svi"><span class="t">${esc(v.name)}<small>${esc(v.f)} · ${v.pl?v.pl.length+' jogadores':'só escalação'} · ${esc(v.at)}</small></span><button data-load="${k}">Carregar</button><button class="del" data-rm="${k}" aria-label="Apagar ${esc(v.name)}">Apagar</button></div>`).join(''):'<p>Nada salvo ainda.</p>';
-  $('outn').textContent=S.out.length;
-  $('outl').innerHTML=S.out.length?S.out.map((p,k)=>`<div class="oi"><span class="no">${esc(p.n??'–')}</span><span class="t">${esc(p.name)}<small>${esc(CODES[p.pos]||p.pos)} · removido em ${esc(p.rm||'')}${p.why?' · '+esc(p.why):''}</small></span><button data-back="${k}">Voltar ao elenco</button><button class="del" data-kill="${k}" aria-label="Excluir ${esc(p.name)} de vez">Excluir</button></div>`).join(''):'<p class="none">Nenhum jogador removido. Ao remover alguém do elenco, ele aparece aqui.</p>';
+  const nopos=S.pl.filter(p=>!CODES[p.pos]);
+  $('outn').textContent=nopos.length;
+  $('outl').innerHTML=nopos.length?nopos.map(p=>{const x=xiCode(p.id);return `<div class="oi"><span class="no">${esc(p.n??'–')}</span><span class="t">${esc(p.name)}${p.obs||p.base?`<small>${[p.base?'Base':'',esc(p.obs)].filter(Boolean).join(' · ')}</small>`:''}</span>${x?`<span class="tag">XI · ${x}</span>`:''}<button data-set="${esc(p.id)}">Definir posição</button><button class="del" data-kill="${esc(p.id)}" aria-label="Excluir ${esc(p.name)} do elenco">Excluir</button></div>`}).join(''):'<p class="none">Todos os jogadores do elenco têm posição. Use “Tirar da posição” no cadastro de um jogador para trazê-lo para cá.</p>';
   if(dlg.open&&ctx?.t==='slot')openSlot(ctx.i);
 }
 
@@ -346,23 +355,23 @@ function openSlot(i){
   let html=`<div class="fld"><label for="sc">Função desta posição</label><select id="sc">${Object.entries(CODES).map(([k,v])=>`<option value="${k}"${k===s.c?' selected':''}>${k} · ${v}</option>`).join('')}</select></div>`;
   for(const lv of [2,1,0]){
     const g=r.filter(x=>x.t===lv);if(!g.length)continue;
-    html+=`<h4>${lab[lv]}</h4>`+g.map(({p})=>{const j=S.xi.indexOf(p.id);return `<button class="pl${p.id===cur?' on':''}" data-pick="${esc(p.id)}"><span class="no">${esc(p.n??'–')}</span><span class="t"><span>${esc(p.name)}</span><small>${esc(CODES[p.pos])}${p.obs?' · '+esc(p.obs):''}</small></span><span class="tags">${p.id===cur?'<span class="tag xi">Atual</span>':j>=0?`<span class="tag">No XI · ${sl[j].c}</span>`:''}${p.base?'<span class="tag">Base</span>':''}</span></button>`}).join('');
+    html+=`<h4>${lab[lv]}</h4>`+g.map(({p})=>{const j=S.xi.indexOf(p.id);return `<button class="pl${p.id===cur?' on':''}" data-pick="${esc(p.id)}"><span class="no">${esc(p.n??'–')}</span><span class="t"><span>${esc(p.name)}</span><small>${esc(posName(p.pos))}${p.obs?' · '+esc(p.obs):''}</small></span><span class="tags">${p.id===cur?'<span class="tag xi">Atual</span>':j>=0?`<span class="tag">No XI · ${sl[j].c}</span>`:''}${p.base?'<span class="tag">Base</span>':''}</span></button>`}).join('');
   }
   if(cur)html+=`<div class="act"><button data-empty>Deixar posição vazia</button></div>`;
   show(`Escolher ${CODES[s.c].toLowerCase()}`,html);
 }
 function openPlayer(id){
   ctx={t:'pl',id};
-  const p=id?byId(id):{n:null,name:'',s:'',pos:'MC',alt:[],base:false,obs:''};
+  const p=id?byId(id):{n:null,name:'',s:'',pos:'',alt:[],base:false,obs:''};
   const html=`<div class="row2"><div class="fld"><label for="ep-n">Número</label><input id="ep-n" type="number" min="1" max="99" inputmode="numeric" value="${esc(p.n??'')}"></div>
 <div class="fld"><label for="ep-name">Nome</label><input id="ep-name" value="${esc(p.name)}" autocomplete="off"></div></div>
 <div class="fld"><label for="ep-s">Nome no campo</label><input id="ep-s" value="${esc(p.s)}" autocomplete="off" placeholder="Opcional, ex.: G. Gómez"></div>
-<div class="fld"><label for="ep-pos">Posição principal</label><select id="ep-pos">${Object.entries(CODES).map(([k,v])=>`<option value="${k}"${k===p.pos?' selected':''}>${k} · ${v}</option>`).join('')}</select></div>
+<div class="fld"><label for="ep-pos">Posição principal</label><select id="ep-pos"><option value=""${CODES[p.pos]?'':' selected'}>Sem posição</option>${Object.entries(CODES).map(([k,v])=>`<option value="${k}"${k===p.pos?' selected':''}>${k} · ${v}</option>`).join('')}</select></div>
 <h4>Também joga como</h4><div class="chks">${Object.keys(CODES).map(k=>`<label><input type="checkbox" id="ep-a-${k}" value="${k}"${p.alt.includes(k)?' checked':''}>${k}</label>`).join('')}</div>
 <div class="fld"><label for="ep-obs">Observação</label><input id="ep-obs" value="${esc(p.obs)}" autocomplete="off" placeholder="Lesão, suspensão…"></div>
 <div class="chks"><label><input type="checkbox" id="ep-base"${p.base?' checked':''}>Jogador da base</label></div>
 <p class="err" id="ep-err" hidden>Informe o nome.</p>
-<div class="act"><button class="pri" data-save>Salvar</button>${id?'<button class="del" data-del>Remover do elenco</button>':''}</div>`;
+<div class="act"><button class="pri" data-save>Salvar</button>${id&&CODES[p.pos]?'<button data-nopos>Tirar da posição</button>':''}${id?'<button class="del" data-del>Excluir do elenco</button>':''}</div>`;
   show(id?p.name:'Novo jogador',html);
 }
 
@@ -377,12 +386,14 @@ dlgB.addEventListener('click',e=>{
       const name=$('ep-name').value.trim();
       if(!name){$('ep-err').hidden=false;return}
       const nv=parseInt($('ep-n').value,10),pos=$('ep-pos').value;
-      const o={n:Number.isFinite(nv)?nv:null,name,s:$('ep-s').value.trim(),pos,alt:Object.keys(CODES).filter(k=>k!==pos&&$('ep-a-'+k).checked),base:$('ep-base').checked,obs:$('ep-obs').value.trim()};
+      const o={n:Number.isFinite(nv)?nv:null,name,s:$('ep-s').value.trim(),pos,alt:pos?Object.keys(CODES).filter(k=>k!==pos&&$('ep-a-'+k).checked):[],base:$('ep-base').checked,obs:$('ep-obs').value.trim()};
       push();
       if(ctx.id)Object.assign(byId(ctx.id),o);else S.pl.push({id:'u'+Date.now(),...o});
       dlg.close();save();
+    }else if('nopos' in b.dataset){
+      const p=byId(ctx.id);push();p.pos='';p.alt=[];S.xi=S.xi.map(x=>x===p.id?null:x);dlg.close();save();msg(`${p.name} está em Jogadores sem posição, no rodapé.`,'outmsg');
     }else if('del' in b.dataset){
-      const ix=S.pl.findIndex(p=>p.id===ctx.id),p=S.pl[ix];push();S.out.unshift({...cl(p),ix,rm:stamp()});S.pl.splice(ix,1);S.xi=S.xi.map(x=>x===ctx.id?null:x);dlg.close();save();msg(`${p.name} foi para Removidos, no rodapé.`,'outmsg');
+      dlg.close();kill(ctx.id);
     }
   }
 });
@@ -412,13 +423,8 @@ pitch.addEventListener('pointerup',endDrag);pitch.addEventListener('pointercance
 
 $('outl').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.back){
-    const k=+b.dataset.back,o=S.out[k];if(!o)return;push();
-    const {rm,why,ix,...p}=o;if(byId(p.id))p.id='u'+Date.now();
-    S.out.splice(k,1);S.pl.splice(Number.isInteger(ix)?Math.min(ix,S.pl.length):S.pl.length,0,p);save();msg(`${p.name} voltou ao elenco.`,'outmsg');
-  }else if(b.dataset.kill){
-    const k=+b.dataset.kill,o=S.out[k];if(!o)return;push();S.out.splice(k,1);save();msg(`${o.name} excluído. Use Desfazer para recuperar.`,'outmsg');
-  }
+  if(b.dataset.set)openPlayer(b.dataset.set);
+  else if(b.dataset.kill)kill(b.dataset.kill);
 });
 $('groups').addEventListener('click',e=>{
   const m=e.target.closest('[data-mv]');
@@ -443,6 +449,11 @@ $('base').addEventListener('change',e=>{push();S.base=e.target.checked;save()});
 $('drag').addEventListener('change',e=>{dragOn=e.target.checked;render()});
 $('rlay').addEventListener('click',()=>{push();delete S.lay[S.f];save()});
 $('add').addEventListener('click',()=>openPlayer(null));
+function kill(id){
+  const p=byId(id);if(!p)return;push();
+  S.pl=S.pl.filter(x=>x.id!==id);S.xi=S.xi.map(x=>x===id?null:x);save();
+  msg(`${p.name} excluído do elenco. Use Desfazer para recuperar.`,CODES[p.pos]?'svmsg':'outmsg');
+}
 const msg=(t,el='svmsg')=>{const e=$(el);e.textContent=t;clearTimeout(e._h);e._h=setTimeout(()=>{e.textContent=''},5000)};
 const dump=()=>JSON.stringify({app:'elenco-palmeiras',v:1,...S},null,1);
 $('svb').addEventListener('click',()=>{
@@ -456,12 +467,7 @@ $('svb').addEventListener('click',()=>{
 $('svl').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.load){const v=S.saves[+b.dataset.load];if(!v||!F[v.f])return;push();
-    if(v.pl){// quem está no elenco atual e não no salvo vai para Removidos, para não se perder
-      const keep=new Set(v.pl.map(p=>p.id));
-      S.out=S.out.filter(p=>!keep.has(p.id));
-      S.pl.filter(p=>!keep.has(p.id)).forEach(p=>S.out.unshift({...cl(p),rm:stamp(),why:`Fora de “${v.name}”`}));
-      S.pl=v.pl.map(cl);
-    }
+    if(v.pl)S.pl=v.pl.map(cl);
     if(v.ord)S.ord=JSON.parse(JSON.stringify(v.ord));
     S.f=v.f;S.xi=v.xi.slice();if(v.lay)S.lay[v.f]=v.lay.map(x=>({...x}));else delete S.lay[v.f];save();msg(`“${v.name}” carregada.`);scrollTo({top:0,behavior:'smooth'})}
   else if(b.dataset.rm){const v=S.saves[+b.dataset.rm];push();S.saves.splice(+b.dataset.rm,1);save();msg(`“${v.name}” apagada. Use Desfazer para recuperar.`)}
@@ -481,7 +487,7 @@ $('imp').addEventListener('change',e=>{
 
 addEventListener('claude:export',e=>{
   const sl=slots(S.f);
-  e.detail.setRows('#groups',S.pl.map(p=>{const i=S.xi.indexOf(p.id);return{'Número':p.n??'','Jogador':p.name,'Posição':CODES[p.pos],'Também joga':p.alt.join(', '),'Base':p.base?'Sim':'','No XI':i>=0?`${S.f} · ${sl[i].c}`:'','Observação':p.obs}}));
+  e.detail.setRows('#groups',S.pl.map(p=>{const i=S.xi.indexOf(p.id);return{'Número':p.n??'','Jogador':p.name,'Posição':posName(p.pos),'Também joga':p.alt.join(', '),'Base':p.base?'Sim':'','No XI':i>=0?`${S.f} · ${sl[i].c}`:'','Observação':p.obs}}));
 });
 
 const hot=window.claude?.hot;
