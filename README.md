@@ -23,9 +23,10 @@ As fontes vêm do Google Fonts; sem internet, o navegador usa uma fonte do siste
 - **Arrastar posições:** monta um desenho tático próprio; "Restaurar desenho" volta ao original.
 - **Auto-escalar**, **Último XI** e **Desfazer**.
 - **Incluir base:** mostra ou esconde os jogadores da base.
-- **Minhas escalações:** salve a escalação atual com um nome e carregue ou apague depois.
-- **Backup em arquivo:** baixe, copie ou importe um `dados.json` com tudo (elenco editado, formações e escalações salvas).
-- **Elenco por posição:** lista agrupada por posição. Toque num jogador para editar número, nome, posição principal, posições secundárias, observação (lesão/suspensão) ou para removê-lo. Também dá para adicionar jogadores.
+- **Salvar elenco e formação:** guarde com um nome uma cópia do elenco (com suas edições), da formação e dos titulares; carregue ou apague depois.
+- **Removidos do elenco:** aba fixa no rodapé com os jogadores removidos, para voltar ao elenco ou excluir de vez.
+- **Backup em arquivo:** baixe, copie ou importe um `dados.json` com tudo (elenco editado, formações, salvamentos e removidos).
+- **Elenco por posição:** lista agrupada por posição. Toque num jogador para editar número, nome, posição principal, posições secundárias, observação (lesão/suspensão) ou para removê-lo (ele vai para a aba **Removidos do elenco**). Também dá para adicionar jogadores.
 
 ## Como abrir
 
@@ -47,13 +48,24 @@ Tudo o que você muda na tela (formação, XI, posições arrastadas, jogadores 
 
 - Vale só para aquele navegador e aparelho. Aba anônima ou limpar os dados do site começa do zero.
 - **Não altera o repositório.** Quem abrir o site em outro lugar vê o `dados.json` publicado.
-- "Restaurar elenco original" descarta as edições do navegador e volta ao `dados.json` publicado (ou ao elenco do código, se não houver `dados.json`). Suas escalações com nome são mantidas.
 
-### 2. Escalações com nome
+### 2. Salvar elenco e formação (com nome)
 
-Em **Minhas escalações**, dê um nome e toque em **Salvar escalação**. Para cada uma, o app guarda a formação, os 11 jogadores e o desenho das posições, se você arrastou. **Carregar** traz a escalação de volta e **Apagar** remove (dá para recuperar com **Desfazer**). Usar um nome que já existe substitui a escalação antiga.
+Em **Salvar elenco e formação**, dê um nome e toque em **Salvar**. O app guarda uma cópia do **elenco inteiro** (com números, posições e observações editados), da **formação**, dos **titulares** e do desenho das posições, se você arrastou.
 
-### 3. Backup em arquivo
+- **Carregar** volta tudo como estava naquele momento. Quem está no elenco atual e não existia no salvamento vai para a aba **Removidos do elenco**, para não se perder.
+- **Apagar** remove o salvamento (dá para recuperar com **Desfazer**).
+- Usar um nome que já existe substitui o salvamento antigo.
+- Salvamentos feitos antes desta versão guardam só a escalação e aparecem como "só escalação".
+
+### 3. Removidos do elenco (aba no rodapé)
+
+Ao remover um jogador (toque nele em "Elenco por posição" → **Remover do elenco**), ele não some: vai para a aba **Removidos do elenco**, fixa no rodapé, com a data da remoção. Toque na aba para abrir.
+
+- **Voltar ao elenco** devolve o jogador para a posição em que ele estava na lista. Se era titular, escale de novo pelo campo.
+- **Excluir** apaga de vez (dá para recuperar com **Desfazer**).
+
+### 4. Backup em arquivo
 
 - **Baixar arquivo:** gera um `dados.json` com tudo.
 - **Copiar dados:** copia o mesmo conteúdo como texto. Use quando o download não funcionar (por exemplo, dentro do app do Claude).
@@ -61,7 +73,7 @@ Em **Minhas escalações**, dê um nome e toque em **Salvar escalação**. Para 
 
 Serve para levar suas edições para outro aparelho ou navegador.
 
-### 4. Publicar suas edições para todo mundo (no repositório)
+### 5. Publicar suas edições para todo mundo (no repositório)
 
 1. No site, faça as edições e toque em **Baixar arquivo** (ou **Copiar dados**).
 2. Substitua o `dados.json` do repositório pelo novo:
@@ -75,7 +87,7 @@ Serve para levar suas edições para outro aparelho ou navegador.
      ```
 3. Em 1–2 minutos o site mostra os novos dados para quem ainda não tem edições salvas no navegador.
 
-> **Ordem de prioridade ao abrir a página:** dados salvos no navegador → `dados.json` → elenco embutido no `index.html`. Se você publicou um `dados.json` novo e não vê a mudança no seu navegador, toque em **Restaurar elenco original**.
+> **Ordem de prioridade ao abrir a página:** dados salvos no navegador → `dados.json` → elenco embutido no `index.html`. Se você publicou um `dados.json` novo e não vê a mudança no seu navegador (porque ele já tem dados salvos), use **Importar arquivo** com esse `dados.json`, ou abra o site numa aba anônima.
 
 ## Como modificar
 
@@ -91,7 +103,8 @@ O arquivo tem:
 - `xi`: ids dos 11 titulares, na ordem das posições da formação (`null` = vazio).
 - `lay`: desenhos customizados por formação. `{}` = desenho padrão.
 - `pl`: o elenco. Cada jogador tem `id`, `n` (número), `name`, `s` (nome curto), `pos`, `alt` (posições secundárias), `base` (`true`/`false`) e `obs`. Os campos significam o mesmo que na tabela abaixo.
-- `saves`: escalações salvas com nome.
+- `saves`: salvamentos com nome (cada um com `name`, `f`, `xi`, `lay`, `pl` e `at`).
+- `out`: jogadores removidos (mesmos campos de `pl`, mais `rm` = data da remoção).
 - `alt` / `base`: estado dos botões "Opções por posição" e "Incluir base".
 
 Exemplo de jogador: `{"id":"flaco","n":42,"name":"Flaco López","s":"Flaco","pos":"CA","alt":[],"base":false,"obs":""}`. Confira se o JSON continua válido (vírgulas, aspas); se estiver inválido, a página ignora o arquivo e usa o elenco do código.
